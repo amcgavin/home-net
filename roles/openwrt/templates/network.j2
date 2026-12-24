@@ -15,12 +15,26 @@ config device
 {% for port in openwrt_network.lan_ports %}
 	list ports '{{ port }}'
 {% endfor %}
+{% for bv in openwrt_network.bridge_vlans %}
+
+config bridge-vlan
+	option device 'br-lan'
+	option vlan '{{ bv.vlan }}'
+{% for port in bv.ports %}
+	list ports '{{ port }}'
+{% endfor %}
+{% endfor %}
 
 config interface 'lan'
-	option device 'br-lan'
+	option device '{{ openwrt_network.lan_device }}'
 	option proto 'static'
 	list ipaddr '{{ openwrt_network.lan_ipaddr }}'
 	option ip6assign '{{ openwrt_network.lan_ip6assign }}'
+
+config interface '{{ openwrt_network.cameras.interface }}'
+	option device '{{ openwrt_network.cameras.device }}'
+	option proto 'static'
+	list ipaddr '{{ openwrt_network.cameras.ipaddr }}'
 
 config interface 'wan'
 	option device '{{ openwrt_network.wan_device }}'

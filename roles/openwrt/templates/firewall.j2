@@ -26,13 +26,13 @@ config zone
 config forwarding
 	option src 'lan'
 	option dest 'wan'
-{% set blocked_hosts = openwrt_dhcp.cameras + (openwrt_dhcp.static_leases | selectattr('block_internet', 'defined') | selectattr('block_internet') | list) %}
+{% set blocked_hosts = openwrt_dhcp.static_leases | selectattr('block_internet', 'defined') | selectattr('block_internet') | list %}
 {% if blocked_hosts | length > 0 %}
 
 config rule
 	option src 'lan'
 	option dest '*'
-	option name 'Block-Camera-Internet'
+	option name 'Block-Device-Internet'
 	list proto 'all'
 {% for host in blocked_hosts | sort(attribute='mac') %}
 	list src_mac '{{ host.mac | upper }}'
@@ -42,7 +42,7 @@ config rule
 
 config rule
 	option src 'lan'
-	option name 'Block-Camera-Router-Services'
+	option name 'Block-Device-Router-Services'
 	list proto 'tcp'
 	list proto 'udp'
 	option dest_port '22 53 80 443'
@@ -52,6 +52,36 @@ config rule
 	option target 'REJECT'
 	option enabled '1'
 {% endif %}
+
+config zone
+	option name '{{ openwrt_network.cameras.interface }}'
+	list network '{{ openwrt_network.cameras.interface }}'
+	option input 'REJECT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+
+config forwarding
+	option src 'lan'
+	option dest '{{ openwrt_network.cameras.interface }}'
+
+config rule
+	option name 'Allow-Camera-DHCP'
+	option src '{{ openwrt_network.cameras.interface }}'
+	option proto 'udp'
+	option src_port '68'
+	option dest_port '67'
+	option target 'ACCEPT'
+	option family 'ipv4'
+	option enabled '1'
+
+config rule
+	option name 'Allow-Camera-NTP'
+	option src '{{ openwrt_network.cameras.interface }}'
+	option proto 'udp'
+	option dest_port '123'
+	option target 'ACCEPT'
+	option family 'ipv4'
+	option enabled '1'
 
 config rule
 	option name 'Allow-DHCP-Renew'

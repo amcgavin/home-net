@@ -26,6 +26,7 @@ openwrt_system:
   log_proto: udp
   conloglevel: "8"
   cronloglevel: "7"
+  ntp_enable_server: "1"
   ntp_servers:
     - 0.openwrt.pool.ntp.org
     - 1.openwrt.pool.ntp.org
@@ -61,8 +62,24 @@ openwrt_network:
     - lan3
     - lan4
     - lan5
+  bridge_vlans:
+    - vlan: 1
+      ports:
+        - "lan1:u*"
+        - "lan2:u*"
+        - "lan3:u*"
+        - "lan4:u*"
+        - "lan5:u*"
+    - vlan: 20
+      ports:
+        - "lan1:t"
+  lan_device: "br-lan.1"
   lan_ipaddr: "192.168.1.1/24"
   lan_ip6assign: "60"
+  cameras:
+    interface: cameras
+    device: "br-lan.20"
+    ipaddr: "192.168.20.1/24"
   wan_device: eth1
   wireguard:
     interface: wg0
@@ -89,6 +106,10 @@ openwrt_dhcp:
     start: 100
     limit: 150
     leasetime: 12h
+  cameras_dhcp:
+    start: 100
+    limit: 150
+    leasetime: 12h
   # Static DHCP leases (non-camera devices)
   static_leases:
     - name: homeassistant
@@ -97,8 +118,7 @@ openwrt_dhcp:
     - name: "{{ vault_switch_hostname }}"
       ip: 192.168.1.2
       mac: "{{ vault_mac_switch }}"
-  # Cameras defined in vault.yml; each automatically gets a static DHCP lease
-  # and is added to the Block-Camera-Internet firewall rule.
+  # Cameras defined in vault.yml (on isolated VLAN 20 / 192.168.20.0/24)
   cameras: "{{ vault_cameras }}"
 
 # Wireless (/etc/config/wireless)

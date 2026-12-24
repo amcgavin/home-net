@@ -13,6 +13,7 @@ config system
 	option cronloglevel '{{ openwrt_system.cronloglevel }}'
 
 config timeserver 'ntp'
+	option enable_server '{{ openwrt_system.ntp_enable_server }}'
 {% for server in openwrt_system.ntp_servers %}
 	list server '{{ server }}'
 {% endfor %}

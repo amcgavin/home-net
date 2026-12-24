@@ -31,11 +31,11 @@ vault_switch_hostname: "switch"
 vault_mac_homeassistant: "00:00:00:00:00:01"
 vault_mac_switch: "00:00:00:00:00:02"
 
-# Cameras (static DHCP lease + blocked from WAN automatically)
+# Cameras (static DHCP leases on isolated VLAN 20 / 192.168.20.0/24)
 vault_cameras:
   - name: cam-1
-    ip: 192.168.1.140
+    ip: 192.168.20.140
     mac: "00:00:00:00:00:03"
   - name: cam-2
-    ip: 192.168.1.141
+    ip: 192.168.20.141
     mac: "00:00:00:00:00:04"
