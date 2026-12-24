@@ -1,0 +1,22 @@
+
+config ddns 'global'
+	option ddns_dateformat '{{ openwrt_ddns.dateformat }}'
+	option ddns_loglines '{{ openwrt_ddns.loglines }}'
+	option upd_privateip '{{ openwrt_ddns.upd_privateip }}'
+{% for svc in openwrt_ddns.services %}
+
+config service '{{ svc.name }}'
+	option enabled '{{ svc.enabled }}'
+	option service_name '{{ svc.service_name }}'
+	option use_ipv6 '{{ svc.use_ipv6 }}'
+	option use_https '{{ svc.use_https }}'
+	option lookup_host '{{ svc.lookup_host }}'
+	option domain '{{ svc.domain }}'
+	option username '{{ svc.username }}'
+	option password '{{ svc.password }}'
+	option ip_source '{{ svc.ip_source }}'
+	option ip_network '{{ svc.ip_network }}'
+	option interface '{{ svc.interface }}'
+	option check_interval '{{ svc.check_interval }}'
+	option check_unit '{{ svc.check_unit }}'
+{% endfor %}

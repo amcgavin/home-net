@@ -1,0 +1,99 @@
+---
+- name: Ensure required packages are installed via apk
+  community.openwrt.apk:
+    name: "{{ openwrt_packages }}"
+    state: present
+    update_cache: true
+  tags: [packages]
+
+- name: Deploy Dropbear authorized_keys
+  community.openwrt.template:
+    src: authorized_keys.j2
+    dest: /etc/dropbear/authorized_keys
+    mode: "0600"
+  tags: [ssh, dropbear]
+
+- name: Deploy /etc/config/system
+  community.openwrt.template:
+    src: system.j2
+    dest: /etc/config/system
+    mode: "0600"
+  notify: Reload system
+  tags: [system]
+
+- name: Deploy /etc/config/dropbear
+  community.openwrt.template:
+    src: dropbear.j2
+    dest: /etc/config/dropbear
+    mode: "0600"
+  notify: Reload dropbear
+  tags: [ssh, dropbear]
+
+- name: Deploy /etc/config/network
+  community.openwrt.template:
+    src: network.j2
+    dest: /etc/config/network
+    mode: "0600"
+  notify: Reload network
+  tags: [network]
+
+- name: Deploy /etc/config/dhcp
+  community.openwrt.template:
+    src: dhcp.j2
+    dest: /etc/config/dhcp
+    mode: "0600"
+  notify: Reload dhcp
+  tags: [dhcp]
+
+- name: Deploy /etc/config/firewall
+  community.openwrt.template:
+    src: firewall.j2
+    dest: /etc/config/firewall
+    mode: "0644"
+  notify: Reload firewall
+  tags: [firewall]
+
+- name: Deploy /etc/config/wireless
+  community.openwrt.template:
+    src: wireless.j2
+    dest: /etc/config/wireless
+    mode: "0600"
+  notify: Reload wireless
+  tags: [wireless]
+
+- name: Deploy /etc/config/ddns
+  community.openwrt.template:
+    src: ddns.j2
+    dest: /etc/config/ddns
+    mode: "0600"
+  notify: Restart ddns
+  tags: [ddns]
+
+- name: Deploy /etc/config/tailscale
+  community.openwrt.template:
+    src: tailscale.j2
+    dest: /etc/config/tailscale
+    mode: "0644"
+  notify: Restart tailscale
+  tags: [tailscale]
+
+- name: Deploy /etc/config/attendedsysupgrade
+  community.openwrt.template:
+    src: attendedsysupgrade.j2
+    dest: /etc/config/attendedsysupgrade
+    mode: "0644"
+  tags: [attendedsysupgrade]
+
+- name: Deploy /etc/config/sqm
+  community.openwrt.template:
+    src: sqm.j2
+    dest: /etc/config/sqm
+    mode: "0644"
+  notify: Restart sqm
+  tags: [sqm]
+
+- name: Ensure sqm service is enabled
+  community.openwrt.service:
+    name: sqm
+    enabled: "{{ openwrt_sqm.enabled == '1' }}"
+  tags: [sqm]

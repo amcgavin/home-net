@@ -1,0 +1,178 @@
+---
+# Extra packages to ensure are installed via apk (OpenWrt 25.12+)
+openwrt_packages:
+  - luci-app-attendedsysupgrade
+  - luci-app-ddns
+  - ddns-scripts-route53
+  - curl
+  - kmod-wireguard
+  - wireguard-tools
+  - luci-proto-wireguard
+  - tailscale
+  - openssl-util
+  - sqm-scripts
+  - luci-app-sqm
+
+# System settings (/etc/config/system)
+openwrt_system:
+  hostname: OpenWrt
+  timezone: AEST-10AEDT,M10.1.0,M4.1.0/3
+  zonename: Australia/Melbourne
+  ttylogin: "0"
+  log_size: "128"
+  urandom_seed: "0"
+  clock_timestyle: "1"
+  clock_hourcycle: h23
+  log_proto: udp
+  conloglevel: "8"
+  cronloglevel: "7"
+  ntp_servers:
+    - 0.openwrt.pool.ntp.org
+    - 1.openwrt.pool.ntp.org
+    - 2.openwrt.pool.ntp.org
+    - 3.openwrt.pool.ntp.org
+
+# SSH / Dropbear (/etc/config/dropbear + /etc/dropbear/authorized_keys)
+openwrt_dropbear:
+  port: 22
+  password_auth: "off"
+  root_password_auth: "off"
+  authorized_keys: "{{ vault_ssh_authorized_keys }}"
+
+# Network (/etc/config/network)
+openwrt_network:
+  dhcp_default_duid: "{{ vault_dhcp_default_duid }}"
+  ula_prefix: "{{ vault_ula_prefix }}"
+  packet_steering: "1"
+  lan_ports:
+    - lan1
+    - lan2
+    - lan3
+    - lan4
+    - lan5
+  lan_ipaddr: "192.168.1.1/24"
+  lan_ip6assign: "60"
+  wan_device: eth1
+  wireguard:
+    interface: wg0
+    listen_port: 51820
+    addresses:
+      - "192.168.2.1/24"
+    private_key: "{{ vault_wg0_private_key }}"
+    peers:
+      - description: "Pixel 9A"
+        public_key: "{{ vault_wg0_peer_pixel9a_public_key }}"
+        private_key: "{{ vault_wg0_peer_pixel9a_private_key }}"
+        route_allowed_ips: "1"
+        endpoint_host: "{{ vault_ipv6_ddns_host }}"
+        allowed_ips:
+          - "192.168.2.2/32"
+  tailscale:
+    interface: tailscale
+    device: tailscale0
+
+# DHCP & DNS (/etc/config/dhcp)
+openwrt_dhcp:
+  domain: lan
+  rebind_domains:
+    - "{{ vault_domain }}"
+  lan:
+    start: 100
+    limit: 150
+    leasetime: 12h
+  # Static DHCP leases (non-camera devices)
+  static_leases:
+    - name: homeassistant
+      ip: 192.168.1.25
+      mac: "{{ vault_mac_homeassistant }}"
+    - name: "{{ vault_switch_hostname }}"
+      ip: 192.168.1.2
+      mac: "{{ vault_mac_switch }}"
+  # Cameras defined in vault.yml; each automatically gets a static DHCP lease
+  # and is added to the Block-Camera-Internet firewall rule.
+  cameras: "{{ vault_cameras }}"
+
+# Wireless (/etc/config/wireless)
+openwrt_wireless:
+  radios:
+    - name: radio0
+      path: "platform/soc/18000000.wifi"
+      band: 2g
+      channel: auto
+      htmode: HE20
+      cell_density: "0"
+      country: AU
+      txpower: "12"
+      iface_name: default_radio0
+      network: lan
+      mode: ap
+      ssid: "{{ vault_wifi_ssid_2g }}"
+      encryption: sae-mixed
+      key: "{{ vault_wifi_key }}"
+      ocv: "0"
+    - name: radio1
+      path: "platform/soc/18000000.wifi+1"
+      band: 5g
+      channel: auto
+      htmode: HE80
+      cell_density: "0"
+      txpower: "20"
+      iface_name: default_radio1
+      network: lan
+      mode: ap
+      ssid: "{{ vault_wifi_ssid_5g }}"
+      encryption: sae
+      key: "{{ vault_wifi_key }}"
+      ocv: "0"
+
+# DDNS (/etc/config/ddns)
+openwrt_ddns:
+  dateformat: "%F %R"
+  loglines: "250"
+  upd_privateip: "0"
+  services:
+    - name: route53_ipv6
+      enabled: "1"
+      service_name: route53-v1
+      use_ipv6: "1"
+      use_https: "1"
+      lookup_host: "{{ vault_ipv6_ddns_host }}"
+      domain: "{{ vault_ddns_route53_zone_id }}"
+      username: "{{ vault_ddns_route53_access_key }}"
+      password: "{{ vault_ddns_route53_secret_key }}"
+      ip_source: network
+      ip_network: wan6
+      interface: wan6
+      check_interval: "10"
+      check_unit: minutes
+
+# Tailscale (/etc/config/tailscale)
+openwrt_tailscale:
+  log_stderr: "1"
+  log_stdout: "1"
+  port: 41641
+  state_file: /etc/tailscale/tailscaled.state
+  fw_mode: nftables
+
+# Attended Sysupgrade (/etc/config/attendedsysupgrade)
+openwrt_attendedsysupgrade:
+  server_url: "https://sysupgrade.openwrt.org"
+  upgrade_packages: "1"
+  auto_search: "0"
+  advanced_mode: "0"
+  login_check_for_upgrades: "1"
+
+# SQM / CAKE bufferbloat control (/etc/config/sqm)
+# Set download/upload to ~85-90% of measured ISP speeds (in kbit/s).
+# Currently tuned for NBN FTTP (measured ~350 Mbps down, 50 Mbps up plan).
+openwrt_sqm:
+  enabled: "1"
+  interface: "{{ openwrt_network.wan_device }}"
+  download: 315000
+  upload: 45000
+  qdisc: cake
+  script: piece_of_cake.qos
+  linklayer: ethernet
+  overhead: 44
+  iqdisc_opts: "nat dual-dsthost"
+  eqdisc_opts: "nat dual-srchost"

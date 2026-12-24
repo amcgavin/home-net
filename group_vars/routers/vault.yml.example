@@ -1,0 +1,42 @@
+---
+# Copy to group_vars/routers/vault.yml, fill in values, then encrypt:
+#   uv run ansible-vault encrypt group_vars/routers/vault.yml
+
+# Domains & DDNS
+vault_domain: "example.com"
+vault_ipv6_ddns_host: "ipv6.home.example.com"
+vault_ddns_route53_zone_id: "ZXXXXXXXXXXXXX"
+vault_ddns_route53_access_key: "AKIAXXXXXXXXXXXXXXXX"
+vault_ddns_route53_secret_key: "CHANGE_ME"
+
+# Wi-Fi
+vault_wifi_ssid_2g: "MyNetwork"
+vault_wifi_ssid_5g: "MyNetwork 5G"
+vault_wifi_key: "CHANGE_ME"
+
+# WireGuard
+vault_wg0_private_key: "CHANGE_ME"
+vault_wg0_peer_pixel9a_public_key: "CHANGE_ME"
+vault_wg0_peer_pixel9a_private_key: "CHANGE_ME"
+
+# SSH authorized keys
+vault_ssh_authorized_keys:
+  - "ssh-ed25519 AAAA... user@host"
+
+# Unique router network identifiers
+vault_dhcp_default_duid: "000400000000000000000000000000000000"
+vault_ula_prefix: "fd00::/48"
+
+# Device MAC addresses & switch hostname
+vault_switch_hostname: "switch"
+vault_mac_homeassistant: "00:00:00:00:00:01"
+vault_mac_switch: "00:00:00:00:00:02"
+
+# Cameras (static DHCP lease + blocked from WAN automatically)
+vault_cameras:
+  - name: cam-1
+    ip: 192.168.1.140
+    mac: "00:00:00:00:00:03"
+  - name: cam-2
+    ip: 192.168.1.141
+    mac: "00:00:00:00:00:04"

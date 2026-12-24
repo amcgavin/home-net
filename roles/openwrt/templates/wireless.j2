@@ -1,0 +1,23 @@
+{% for radio in openwrt_wireless.radios %}
+
+config wifi-device '{{ radio.name }}'
+	option type 'mac80211'
+	option path '{{ radio.path }}'
+	option band '{{ radio.band }}'
+	option channel '{{ radio.channel }}'
+	option htmode '{{ radio.htmode }}'
+	option cell_density '{{ radio.cell_density }}'
+{% if radio.country is defined %}
+	option country '{{ radio.country }}'
+{% endif %}
+	option txpower '{{ radio.txpower }}'
+
+config wifi-iface '{{ radio.iface_name }}'
+	option device '{{ radio.name }}'
+	option network '{{ radio.network }}'
+	option mode '{{ radio.mode }}'
+	option ssid '{{ radio.ssid }}'
+	option encryption '{{ radio.encryption }}'
+	option key '{{ radio.key }}'
+	option ocv '{{ radio.ocv }}'
+{% endfor %}

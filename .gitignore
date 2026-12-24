@@ -1,0 +1,17 @@
+# Raw router exports (contain plaintext secrets)
+openwrt-backup.tar.gz
+uci-show.txt
+packages.txt
+
+# Vault password file if you use one locally
+.vault_pass
+
+# Python / Ansible artifacts
+.venv/
+__pycache__/
+*.retry
+collections/
+
+# Editor / OS files
+.idea/
+.DS_Store

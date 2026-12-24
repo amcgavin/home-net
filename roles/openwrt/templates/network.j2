@@ -1,0 +1,59 @@
+
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	list ipaddr '127.0.0.1/8'
+
+config globals 'globals'
+	option dhcp_default_duid '{{ openwrt_network.dhcp_default_duid }}'
+	option ula_prefix '{{ openwrt_network.ula_prefix }}'
+	option packet_steering '{{ openwrt_network.packet_steering }}'
+
+config device
+	option name 'br-lan'
+	option type 'bridge'
+{% for port in openwrt_network.lan_ports %}
+	list ports '{{ port }}'
+{% endfor %}
+
+config interface 'lan'
+	option device 'br-lan'
+	option proto 'static'
+	list ipaddr '{{ openwrt_network.lan_ipaddr }}'
+	option ip6assign '{{ openwrt_network.lan_ip6assign }}'
+
+config interface 'wan'
+	option device '{{ openwrt_network.wan_device }}'
+	option proto 'dhcp'
+
+config interface 'wan6'
+	option device '{{ openwrt_network.wan_device }}'
+	option proto 'dhcpv6'
+
+config interface '{{ openwrt_network.wireguard.interface }}'
+	option proto 'wireguard'
+	option private_key '{{ openwrt_network.wireguard.private_key }}'
+	option multipath 'off'
+	option listen_port '{{ openwrt_network.wireguard.listen_port }}'
+{% for addr in openwrt_network.wireguard.addresses %}
+	list addresses '{{ addr }}'
+{% endfor %}
+{% for peer in openwrt_network.wireguard.peers %}
+
+config wireguard_{{ openwrt_network.wireguard.interface }}
+	option description '{{ peer.description }}'
+	option public_key '{{ peer.public_key }}'
+{% if peer.private_key is defined %}
+	option private_key '{{ peer.private_key }}'
+{% endif %}
+	option route_allowed_ips '{{ peer.route_allowed_ips }}'
+	option endpoint_host '{{ peer.endpoint_host }}'
+{% for allowed_ip in peer.allowed_ips %}
+	list allowed_ips '{{ allowed_ip }}'
+{% endfor %}
+{% endfor %}
+
+config interface '{{ openwrt_network.tailscale.interface }}'
+	option proto 'none'
+	option device '{{ openwrt_network.tailscale.device }}'
+	option multipath 'off'

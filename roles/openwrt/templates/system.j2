@@ -1,0 +1,18 @@
+
+config system
+	option hostname '{{ openwrt_system.hostname }}'
+	option timezone '{{ openwrt_system.timezone }}'
+	option zonename '{{ openwrt_system.zonename }}'
+	option ttylogin '{{ openwrt_system.ttylogin }}'
+	option log_size '{{ openwrt_system.log_size }}'
+	option urandom_seed '{{ openwrt_system.urandom_seed }}'
+	option clock_timestyle '{{ openwrt_system.clock_timestyle }}'
+	option clock_hourcycle '{{ openwrt_system.clock_hourcycle }}'
+	option log_proto '{{ openwrt_system.log_proto }}'
+	option conloglevel '{{ openwrt_system.conloglevel }}'
+	option cronloglevel '{{ openwrt_system.cronloglevel }}'
+
+config timeserver 'ntp'
+{% for server in openwrt_system.ntp_servers %}
+	list server '{{ server }}'
+{% endfor %}

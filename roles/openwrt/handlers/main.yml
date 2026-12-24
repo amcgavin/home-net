@@ -1,0 +1,43 @@
+---
+- name: Reload system
+  community.openwrt.service:
+    name: system
+    state: reloaded
+
+- name: Reload dropbear
+  community.openwrt.service:
+    name: dropbear
+    state: reloaded
+
+- name: Reload network
+  community.openwrt.service:
+    name: network
+    state: reloaded
+
+- name: Reload dhcp
+  community.openwrt.command:
+    cmd: /etc/init.d/dnsmasq reload && /etc/init.d/odhcpd reload
+
+- name: Reload firewall
+  community.openwrt.service:
+    name: firewall
+    state: reloaded
+
+- name: Reload wireless
+  community.openwrt.command:
+    cmd: wifi reload
+
+- name: Restart ddns
+  community.openwrt.service:
+    name: ddns
+    state: restarted
+
+- name: Restart tailscale
+  community.openwrt.service:
+    name: tailscale
+    state: restarted
+
+- name: Restart sqm
+  community.openwrt.service:
+    name: sqm
+    state: restarted

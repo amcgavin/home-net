@@ -1,0 +1,9 @@
+
+config server 'server'
+	option url '{{ openwrt_attendedsysupgrade.server_url }}'
+
+config client 'client'
+	option upgrade_packages '{{ openwrt_attendedsysupgrade.upgrade_packages }}'
+	option auto_search '{{ openwrt_attendedsysupgrade.auto_search }}'
+	option advanced_mode '{{ openwrt_attendedsysupgrade.advanced_mode }}'
+	option login_check_for_upgrades '{{ openwrt_attendedsysupgrade.login_check_for_upgrades }}'
