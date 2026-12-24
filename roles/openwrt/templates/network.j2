@@ -43,11 +43,13 @@ config interface '{{ openwrt_network.wireguard.interface }}'
 config wireguard_{{ openwrt_network.wireguard.interface }}
 	option description '{{ peer.description }}'
 	option public_key '{{ peer.public_key }}'
-{% if peer.private_key is defined %}
-	option private_key '{{ peer.private_key }}'
+{% if peer.preshared_key is defined %}
+	option preshared_key '{{ peer.preshared_key }}'
 {% endif %}
 	option route_allowed_ips '{{ peer.route_allowed_ips }}'
+{% if peer.endpoint_host is defined %}
 	option endpoint_host '{{ peer.endpoint_host }}'
+{% endif %}
 {% for allowed_ip in peer.allowed_ips %}
 	list allowed_ips '{{ allowed_ip }}'
 {% endfor %}

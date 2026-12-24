@@ -31,9 +31,21 @@ config forwarding
 
 config rule
 	option src 'lan'
-	option dest 'wan'
+	option dest '*'
 	option name 'Block-Camera-Internet'
 	list proto 'all'
+{% for host in blocked_hosts | sort(attribute='mac') %}
+	list src_mac '{{ host.mac | upper }}'
+{% endfor %}
+	option target 'REJECT'
+	option enabled '1'
+
+config rule
+	option src 'lan'
+	option name 'Block-Camera-Router-Services'
+	list proto 'tcp'
+	list proto 'udp'
+	option dest_port '22 53 80 443'
 {% for host in blocked_hosts | sort(attribute='mac') %}
 	list src_mac '{{ host.mac | upper }}'
 {% endfor %}
@@ -127,23 +139,6 @@ config rule
 	option enabled '1'
 
 config rule
-	option name 'Allow-IPSec-ESP'
-	option src 'wan'
-	option dest 'lan'
-	option proto 'esp'
-	option target 'ACCEPT'
-	option enabled '1'
-
-config rule
-	option name 'Allow-ISAKMP'
-	option src 'wan'
-	option dest 'lan'
-	option dest_port '500'
-	option proto 'udp'
-	option target 'ACCEPT'
-	option enabled '1'
-
-config rule
 	option src 'wan'
 	option name 'Allow-WireGuard'
 	list proto 'udp'
@@ -154,9 +149,9 @@ config rule
 
 config zone
 	option name '{{ openwrt_network.tailscale.interface }}'
-	option input 'ACCEPT'
+	option input 'REJECT'
 	option output 'ACCEPT'
-	option forward 'ACCEPT'
+	option forward 'REJECT'
 	option masq '1'
 	list network '{{ openwrt_network.tailscale.interface }}'
 

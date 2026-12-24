@@ -17,7 +17,6 @@ vault_wifi_key: "CHANGE_ME"
 # WireGuard
 vault_wg0_private_key: "CHANGE_ME"
 vault_wg0_peer_pixel9a_public_key: "CHANGE_ME"
-vault_wg0_peer_pixel9a_private_key: "CHANGE_ME"
 
 # SSH authorized keys
 vault_ssh_authorized_keys:

@@ -41,7 +41,7 @@ You can apply a single subsystem without touching the rest:
 uv run ansible-playbook site.yml --tags dhcp,firewall --diff --ask-vault-pass
 ```
 
-Available tags: `packages`, `ssh`, `system`, `network`, `dhcp`, `firewall`, `wireless`, `ddns`, `tailscale`, `attendedsysupgrade`, `sqm`.
+Available tags: `packages`, `ssh`, `uhttpd`, `system`, `network`, `dhcp`, `firewall`, `wireless`, `ddns`, `tailscale`, `attendedsysupgrade`, `sqm`.
 
 ## Layout
 

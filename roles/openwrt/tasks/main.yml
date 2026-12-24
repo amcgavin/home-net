@@ -29,6 +29,14 @@
   notify: Reload dropbear
   tags: [ssh, dropbear]
 
+- name: Deploy /etc/config/uhttpd
+  community.openwrt.template:
+    src: uhttpd.j2
+    dest: /etc/config/uhttpd
+    mode: "0644"
+  notify: Restart uhttpd
+  tags: [uhttpd]
+
 - name: Deploy /etc/config/network
   community.openwrt.template:
     src: network.j2

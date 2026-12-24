@@ -18,7 +18,7 @@ openwrt_system:
   hostname: OpenWrt
   timezone: AEST-10AEDT,M10.1.0,M4.1.0/3
   zonename: Australia/Melbourne
-  ttylogin: "0"
+  ttylogin: "1"
   log_size: "128"
   urandom_seed: "0"
   clock_timestyle: "1"
@@ -34,10 +34,21 @@ openwrt_system:
 
 # SSH / Dropbear (/etc/config/dropbear + /etc/dropbear/authorized_keys)
 openwrt_dropbear:
+  interface: lan
   port: 22
   password_auth: "off"
   root_password_auth: "off"
   authorized_keys: "{{ vault_ssh_authorized_keys }}"
+
+# LuCI Web UI (/etc/config/uhttpd)
+openwrt_uhttpd:
+  listen_http:
+    - "0.0.0.0:80"
+    - "[::]:80"
+  listen_https:
+    - "0.0.0.0:443"
+    - "[::]:443"
+  redirect_https: "1"
 
 # Network (/etc/config/network)
 openwrt_network:
@@ -62,9 +73,7 @@ openwrt_network:
     peers:
       - description: "Pixel 9A"
         public_key: "{{ vault_wg0_peer_pixel9a_public_key }}"
-        private_key: "{{ vault_wg0_peer_pixel9a_private_key }}"
         route_allowed_ips: "1"
-        endpoint_host: "{{ vault_ipv6_ddns_host }}"
         allowed_ips:
           - "192.168.2.2/32"
   tailscale:
@@ -116,6 +125,7 @@ openwrt_wireless:
       channel: auto
       htmode: HE80
       cell_density: "0"
+      country: AU
       txpower: "20"
       iface_name: default_radio1
       network: lan
@@ -123,7 +133,7 @@ openwrt_wireless:
       ssid: "{{ vault_wifi_ssid_5g }}"
       encryption: sae
       key: "{{ vault_wifi_key }}"
-      ocv: "0"
+      ocv: "1"
 
 # DDNS (/etc/config/ddns)
 openwrt_ddns:

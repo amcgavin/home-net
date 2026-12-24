@@ -1,5 +1,8 @@
 
 config dropbear 'main'
+{% if openwrt_dropbear.interface is defined %}
+	option Interface '{{ openwrt_dropbear.interface }}'
+{% endif %}
 	option PasswordAuth '{{ openwrt_dropbear.password_auth }}'
 	option Port '{{ openwrt_dropbear.port }}'
 	option RootPasswordAuth '{{ openwrt_dropbear.root_password_auth }}'

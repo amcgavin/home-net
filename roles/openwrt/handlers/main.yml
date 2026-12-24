@@ -9,6 +9,11 @@
     name: dropbear
     state: reloaded
 
+- name: Restart uhttpd
+  community.openwrt.service:
+    name: uhttpd
+    state: restarted
+
 - name: Reload network
   community.openwrt.service:
     name: network
