@@ -2,6 +2,10 @@
 # Copy to group_vars/routers/vault.yml, fill in values, then encrypt:
 #   uv run ansible-vault encrypt group_vars/routers/vault.yml
 
+# WAN PPPoE credentials
+vault_wan_pppoe_username: "user@example.com"
+vault_wan_pppoe_password: "CHANGE_ME"
+
 # Domains & DDNS
 vault_domain: "example.com"
 vault_ipv6_ddns_host: "ipv6.home.example.com"

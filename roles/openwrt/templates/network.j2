@@ -37,12 +37,29 @@ config interface '{{ openwrt_network.cameras.interface }}'
 	list ipaddr '{{ openwrt_network.cameras.ipaddr }}'
 
 config interface 'wan'
-	option device '{{ openwrt_network.wan_device }}'
-	option proto 'dhcp'
+	option device '{{ openwrt_network.wan.device }}'
+	option proto '{{ openwrt_network.wan.proto }}'
+{% if openwrt_network.wan.proto == 'pppoe' %}
+	option username '{{ openwrt_network.wan.username }}'
+	option password '{{ openwrt_network.wan.password }}'
+	option ipv6 '{{ openwrt_network.wan.ipv6 }}'
+{% if openwrt_network.wan.norelease is defined %}
+	option norelease '{{ openwrt_network.wan.norelease }}'
+{% endif %}
+{% if openwrt_network.wan.multipath is defined %}
+	option multipath '{{ openwrt_network.wan.multipath }}'
+{% endif %}
+{% endif %}
 
 config interface 'wan6'
-	option device '{{ openwrt_network.wan_device }}'
-	option proto 'dhcpv6'
+	option device '{{ openwrt_network.wan6.device }}'
+	option proto '{{ openwrt_network.wan6.proto }}'
+{% if openwrt_network.wan6.reqaddress is defined %}
+	option reqaddress '{{ openwrt_network.wan6.reqaddress }}'
+{% endif %}
+{% if openwrt_network.wan6.reqprefix is defined %}
+	option reqprefix '{{ openwrt_network.wan6.reqprefix }}'
+{% endif %}
 
 config interface '{{ openwrt_network.wireguard.interface }}'
 	option proto 'wireguard'

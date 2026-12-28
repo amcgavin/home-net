@@ -80,7 +80,19 @@ openwrt_network:
     interface: cameras
     device: "br-lan.20"
     ipaddr: "192.168.20.1/24"
-  wan_device: eth1
+  wan:
+    device: eth1
+    proto: pppoe
+    username: "{{ vault_wan_pppoe_username }}"
+    password: "{{ vault_wan_pppoe_password }}"
+    ipv6: "1"
+    norelease: "1"
+    multipath: "off"
+  wan6:
+    device: "@wan"
+    proto: dhcpv6
+    reqaddress: try
+    reqprefix: auto
   wireguard:
     interface: wg0
     listen_port: 51820
@@ -194,10 +206,11 @@ openwrt_attendedsysupgrade:
 
 # SQM / CAKE bufferbloat control (/etc/config/sqm)
 # Set download/upload to ~85-90% of measured ISP speeds (in kbit/s).
-# Currently tuned for NBN FTTP (measured ~350 Mbps down, 50 Mbps up plan).
+# Uses pppoe-wan so CAKE sees unwrapped IP packets for per-host/NAT fairness.
 openwrt_sqm:
+  name: wan
   enabled: "1"
-  interface: "{{ openwrt_network.wan_device }}"
+  interface: pppoe-wan
   download: 315000
   upload: 45000
   qdisc: cake

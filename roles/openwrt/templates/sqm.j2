@@ -1,5 +1,5 @@
 
-config queue 'eth1'
+config queue '{{ openwrt_sqm.name }}'
 	option enabled '{{ openwrt_sqm.enabled }}'
 	option interface '{{ openwrt_sqm.interface }}'
 	option download '{{ openwrt_sqm.download }}'
