@@ -38,7 +38,6 @@ config dhcp '{{ openwrt_network.cameras.interface }}'
 	option dhcpv4 'server'
 	option dhcpv6 'disabled'
 	option ra 'disabled'
-	list dhcp_option '6'
 	list dhcp_option '42,{{ openwrt_network.cameras.ipaddr.split("/")[0] }}'
 
 config dhcp '{{ openwrt_network.iot.interface }}'
@@ -49,7 +48,6 @@ config dhcp '{{ openwrt_network.iot.interface }}'
 	option dhcpv4 'server'
 	option dhcpv6 'disabled'
 	option ra 'disabled'
-	list dhcp_option '6'
 	list dhcp_option '42,{{ openwrt_network.iot.ipaddr.split("/")[0] }}'
 
 config dhcp 'wan'
@@ -68,4 +66,10 @@ config host
 	option name '{{ host.name }}'
 	option ip '{{ host.ip }}'
 	list mac '{{ host.mac }}'
+{% endfor %}
+{% for entry in openwrt_dhcp.local_domains | default([]) %}
+
+config domain
+	option name '{{ entry.name }}'
+	option ip '{{ entry.ip }}'
 {% endfor %}

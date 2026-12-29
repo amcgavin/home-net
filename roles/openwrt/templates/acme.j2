@@ -1,0 +1,19 @@
+
+config acme
+	option account_email '{{ openwrt_acme.account_email }}'
+	option debug '{{ openwrt_acme.debug | default("0") }}'
+{% for cert in openwrt_acme.certs %}
+
+config cert '{{ cert.name }}'
+	option enabled '{{ cert.enabled | default("1") }}'
+	option staging '{{ cert.staging | default("0") }}'
+	option validation_method '{{ cert.validation_method }}'
+	option dns '{{ cert.dns }}'
+	option key_type '{{ cert.key_type | default("ec256") }}'
+{% for domain in cert.domains %}
+	list domains '{{ domain }}'
+{% endfor %}
+{% for cred in cert.credentials | default([]) %}
+	list credentials '{{ cred }}'
+{% endfor %}
+{% endfor %}

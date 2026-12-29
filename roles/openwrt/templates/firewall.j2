@@ -83,6 +83,37 @@ config rule
 	option family 'ipv4'
 	option enabled '1'
 
+config redirect
+	option name 'Intercept-Camera-NTP'
+	option src '{{ openwrt_network.cameras.interface }}'
+	option proto 'udp'
+	option src_dport '123'
+	option dest_port '123'
+	option target 'DNAT'
+	option family 'ipv4'
+	option enabled '1'
+
+config rule
+	option name 'Allow-Camera-DNS'
+	option src '{{ openwrt_network.cameras.interface }}'
+	list proto 'tcp'
+	list proto 'udp'
+	option dest_port '53'
+	option target 'ACCEPT'
+	option family 'ipv4'
+	option enabled '1'
+
+config redirect
+	option name 'Intercept-Camera-DNS'
+	option src '{{ openwrt_network.cameras.interface }}'
+	list proto 'tcp'
+	list proto 'udp'
+	option src_dport '53'
+	option dest_port '53'
+	option target 'DNAT'
+	option family 'ipv4'
+	option enabled '1'
+
 config zone
 	option name '{{ openwrt_network.iot.interface }}'
 	list network '{{ openwrt_network.iot.interface }}'
@@ -127,6 +158,37 @@ config rule
 	option proto 'udp'
 	option dest_port '123'
 	option target 'ACCEPT'
+	option family 'ipv4'
+	option enabled '1'
+
+config redirect
+	option name 'Intercept-IoT-NTP'
+	option src '{{ openwrt_network.iot.interface }}'
+	option proto 'udp'
+	option src_dport '123'
+	option dest_port '123'
+	option target 'DNAT'
+	option family 'ipv4'
+	option enabled '1'
+
+config rule
+	option name 'Allow-IoT-DNS'
+	option src '{{ openwrt_network.iot.interface }}'
+	list proto 'tcp'
+	list proto 'udp'
+	option dest_port '53'
+	option target 'ACCEPT'
+	option family 'ipv4'
+	option enabled '1'
+
+config redirect
+	option name 'Intercept-IoT-DNS'
+	option src '{{ openwrt_network.iot.interface }}'
+	list proto 'tcp'
+	list proto 'udp'
+	option src_dport '53'
+	option dest_port '53'
+	option target 'DNAT'
 	option family 'ipv4'
 	option enabled '1'
 

@@ -8,6 +8,7 @@ vault_wan_pppoe_password: "CHANGE_ME"
 
 # Domains & DDNS
 vault_domain: "example.com"
+vault_acme_email: "you@example.com"
 vault_ipv4_ddns_host: "ipv4.home.example.com"
 vault_ipv6_ddns_host: "ipv6.home.example.com"
 vault_ddns_route53_zone_id: "ZXXXXXXXXXXXXX"

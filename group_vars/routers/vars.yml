@@ -13,6 +13,10 @@ openwrt_packages:
   - luci-app-sqm
   - nlbwmon
   - luci-app-nlbwmon
+  - acme
+  - acme-acmesh
+  - acme-acmesh-dnsapi
+  - luci-app-acme
 
 # System settings (/etc/config/system)
 openwrt_system:
@@ -45,12 +49,12 @@ openwrt_dropbear:
 # LuCI Web UI (/etc/config/uhttpd)
 openwrt_uhttpd:
   listen_http:
-    - "0.0.0.0:80"
-    - "[::]:80"
+    - "192.168.1.1:80"
   listen_https:
-    - "0.0.0.0:443"
-    - "[::]:443"
+    - "192.168.1.1:443"
   redirect_https: "1"
+  cert: "/etc/ssl/acme/router.home.{{ vault_domain }}.fullchain.crt"
+  key: "/etc/ssl/acme/router.home.{{ vault_domain }}.key"
 
 # Network (/etc/config/network)
 openwrt_network:
@@ -139,6 +143,12 @@ openwrt_dhcp:
       mac: "{{ vault_mac_switch }}"
   # Cameras defined in vault.yml (on isolated VLAN 20 / 192.168.20.0/24)
   cameras: "{{ vault_cameras }}"
+  # Local split-horizon DNS records (A records served by dnsmasq)
+  local_domains:
+    - name: "home.{{ vault_domain }}"
+      ip: "192.168.1.25"
+    - name: "router.home.{{ vault_domain }}"
+      ip: "192.168.1.1"
 
 # Wireless (/etc/config/wireless)
 openwrt_wireless:
@@ -253,3 +263,20 @@ openwrt_nlbwmon:
     - "cameras"
     - "iot"
     - "wg0"
+
+# ACME / Let's Encrypt (/etc/config/acme)
+openwrt_acme:
+  account_email: "{{ vault_acme_email }}"
+  debug: "0"
+  certs:
+    - name: router
+      enabled: "1"
+      staging: "0"
+      validation_method: dns
+      dns: dns_aws
+      key_type: ec256
+      domains:
+        - "router.home.{{ vault_domain }}"
+      credentials:
+        - "AWS_ACCESS_KEY_ID={{ vault_ddns_route53_access_key }}"
+        - "AWS_SECRET_ACCESS_KEY={{ vault_ddns_route53_secret_key }}"

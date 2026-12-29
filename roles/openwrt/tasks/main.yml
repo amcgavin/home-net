@@ -112,3 +112,24 @@
     enabled: true
     state: started
   tags: [nlbwmon]
+
+- name: Deploy /etc/config/acme
+  community.openwrt.template:
+    src: acme.j2
+    dest: /etc/config/acme
+    mode: "0600"
+  notify: Restart acme
+  tags: [acme]
+
+- name: Deploy ACME uhttpd reload hotplug hook
+  community.openwrt.template:
+    src: acme-uhttpd-hotplug.j2
+    dest: /etc/hotplug.d/acme/50-uhttpd
+    mode: "0755"
+  tags: [acme, uhttpd]
+
+- name: Ensure acme service is enabled
+  community.openwrt.service:
+    name: acme
+    enabled: true
+  tags: [acme]

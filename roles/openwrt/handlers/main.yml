@@ -21,7 +21,7 @@
 
 - name: Reload dhcp
   community.openwrt.command:
-    cmd: /etc/init.d/dnsmasq reload && /etc/init.d/odhcpd reload
+    cmd: /etc/init.d/dnsmasq restart && /etc/init.d/odhcpd reload
 
 - name: Reload firewall
   community.openwrt.service:
@@ -45,4 +45,9 @@
 - name: Restart nlbwmon
   community.openwrt.service:
     name: nlbwmon
+    state: restarted
+
+- name: Restart acme
+  community.openwrt.service:
+    name: acme
     state: restarted
