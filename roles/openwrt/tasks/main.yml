@@ -77,14 +77,6 @@
   notify: Restart ddns
   tags: [ddns]
 
-- name: Deploy /etc/config/tailscale
-  community.openwrt.template:
-    src: tailscale.j2
-    dest: /etc/config/tailscale
-    mode: "0644"
-  notify: Restart tailscale
-  tags: [tailscale]
-
 - name: Deploy /etc/config/attendedsysupgrade
   community.openwrt.template:
     src: attendedsysupgrade.j2
@@ -105,3 +97,18 @@
     name: sqm
     enabled: "{{ openwrt_sqm.enabled == '1' }}"
   tags: [sqm]
+
+- name: Deploy /etc/config/nlbwmon
+  community.openwrt.template:
+    src: nlbwmon.j2
+    dest: /etc/config/nlbwmon
+    mode: "0644"
+  notify: Restart nlbwmon
+  tags: [nlbwmon]
+
+- name: Ensure nlbwmon service is enabled and running
+  community.openwrt.service:
+    name: nlbwmon
+    enabled: true
+    state: started
+  tags: [nlbwmon]

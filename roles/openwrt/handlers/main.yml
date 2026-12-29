@@ -37,12 +37,12 @@
     name: ddns
     state: restarted
 
-- name: Restart tailscale
-  community.openwrt.service:
-    name: tailscale
-    state: restarted
-
 - name: Restart sqm
   community.openwrt.service:
     name: sqm
+    state: restarted
+
+- name: Restart nlbwmon
+  community.openwrt.service:
+    name: nlbwmon
     state: restarted

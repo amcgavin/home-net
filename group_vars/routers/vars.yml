@@ -8,10 +8,11 @@ openwrt_packages:
   - kmod-wireguard
   - wireguard-tools
   - luci-proto-wireguard
-  - tailscale
   - openssl-util
   - sqm-scripts
   - luci-app-sqm
+  - nlbwmon
+  - luci-app-nlbwmon
 
 # System settings (/etc/config/system)
 openwrt_system:
@@ -105,9 +106,6 @@ openwrt_network:
         route_allowed_ips: "1"
         allowed_ips:
           - "192.168.2.2/32"
-  tailscale:
-    interface: tailscale
-    device: tailscale0
 
 # DHCP & DNS (/etc/config/dhcp)
 openwrt_dhcp:
@@ -187,14 +185,20 @@ openwrt_ddns:
       interface: wan6
       check_interval: "10"
       check_unit: minutes
-
-# Tailscale (/etc/config/tailscale)
-openwrt_tailscale:
-  log_stderr: "1"
-  log_stdout: "1"
-  port: 41641
-  state_file: /etc/tailscale/tailscaled.state
-  fw_mode: nftables
+    - name: route53_ipv4
+      enabled: "1"
+      service_name: route53-v1
+      use_ipv6: "0"
+      use_https: "1"
+      lookup_host: "{{ vault_ipv4_ddns_host }}"
+      domain: "{{ vault_ddns_route53_zone_id }}"
+      username: "{{ vault_ddns_route53_access_key }}"
+      password: "{{ vault_ddns_route53_secret_key }}"
+      ip_source: network
+      ip_network: wan
+      interface: wan
+      check_interval: "10"
+      check_unit: minutes
 
 # Attended Sysupgrade (/etc/config/attendedsysupgrade)
 openwrt_attendedsysupgrade:
@@ -219,3 +223,21 @@ openwrt_sqm:
   overhead: 44
   iqdisc_opts: "nat dual-dsthost"
   eqdisc_opts: "nat dual-srchost"
+
+# Netlink Bandwidth Monitor (/etc/config/nlbwmon)
+openwrt_nlbwmon:
+  netlink_buffer_size: "524288"
+  commit_interval: "24h"
+  refresh_interval: "30s"
+  database_directory: "/var/lib/nlbwmon"
+  database_generations: "10"
+  database_interval: "1"
+  database_limit: "10000"
+  protocol_database: "/usr/share/nlbwmon/protocols"
+  local_networks:
+    - "192.168.0.0/16"
+    - "172.16.0.0/12"
+    - "10.0.0.0/8"
+    - "lan"
+    - "cameras"
+    - "wg0"

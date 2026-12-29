@@ -1,0 +1,13 @@
+
+config nlbwmon
+	option netlink_buffer_size '{{ openwrt_nlbwmon.netlink_buffer_size }}'
+	option commit_interval '{{ openwrt_nlbwmon.commit_interval }}'
+	option refresh_interval '{{ openwrt_nlbwmon.refresh_interval }}'
+	option database_directory '{{ openwrt_nlbwmon.database_directory }}'
+	option database_generations '{{ openwrt_nlbwmon.database_generations }}'
+	option database_interval '{{ openwrt_nlbwmon.database_interval }}'
+	option database_limit '{{ openwrt_nlbwmon.database_limit }}'
+	option protocol_database '{{ openwrt_nlbwmon.protocol_database }}'
+{% for net in openwrt_nlbwmon.local_networks %}
+	list local_network '{{ net }}'
+{% endfor %}

@@ -85,8 +85,3 @@ config wireguard_{{ openwrt_network.wireguard.interface }}
 	list allowed_ips '{{ allowed_ip }}'
 {% endfor %}
 {% endfor %}
-
-config interface '{{ openwrt_network.tailscale.interface }}'
-	option proto 'none'
-	option device '{{ openwrt_network.tailscale.device }}'
-	option multipath 'off'
