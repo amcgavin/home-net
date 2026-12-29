@@ -56,3 +56,8 @@
   community.openwrt.service:
     name: https-dns-proxy
     state: restarted
+
+- name: Restart banip
+  community.openwrt.service:
+    name: banip
+    state: restarted

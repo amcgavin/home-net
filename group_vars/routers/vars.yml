@@ -19,10 +19,12 @@ openwrt_packages:
   - luci-app-acme
   - https-dns-proxy
   - luci-app-https-dns-proxy
+  - banip
+  - luci-app-banip
 
 # System settings (/etc/config/system)
 openwrt_system:
-  hostname: OpenWrt
+  hostname: router
   timezone: AEST-10AEDT,M10.1.0,M4.1.0/3
   zonename: Australia/Melbourne
   ttylogin: "1"
@@ -295,3 +297,38 @@ openwrt_https_dns_proxy:
       listen_port: "5053"
       user: "nobody"
       group: "nogroup"
+    # Backup DoH upstream: AdGuard Public DNS (unfiltered; swap to dns.adguard-dns.com for ad-blocking)
+    - resolver_url: "https://unfiltered.adguard-dns.com/dns-query"
+      bootstrap_dns: "94.140.14.140,94.140.14.141,2a10:50c0::1:ff,2a10:50c0::2:ff"
+      listen_addr: "127.0.0.1"
+      listen_port: "5054"
+      user: "nobody"
+      group: "nogroup"
+
+# banIP nftables IP blocklisting (/etc/config/banip)
+openwrt_banip:
+  enabled: "1"
+  debug: "0"
+  autodetect: "1"
+  deduplicate: "1"
+  autoallowlist: "1"
+  autoallowuplink: "subnet"
+  autoblocklist: "1"
+  allowlistonly: "0"
+  fetchcmd: "curl"
+  protov4: "1"
+  protov6: "1"
+  nftpriority: "-100"
+  nftpolicy: "memory"
+  blockpolicy: "drop"
+  triggers:
+    - wan
+    - wan6
+  feeds:
+    - cinsscore
+    - debl
+    - turris
+    - doh
+  logterms:
+    - "Exit before auth from"
+    - "luci: failed login"

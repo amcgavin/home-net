@@ -26,6 +26,25 @@ config zone
 config forwarding
 	option src 'lan'
 	option dest 'wan'
+
+config redirect
+	option name 'Intercept-LAN-DNS'
+	option src 'lan'
+	list proto 'tcp'
+	list proto 'udp'
+	option src_dport '53'
+	option dest_port '53'
+	option target 'DNAT'
+	option enabled '1'
+
+config rule
+	option name 'Block-LAN-DoT'
+	option src 'lan'
+	option dest 'wan'
+	option proto 'tcp'
+	option dest_port '853'
+	option target 'REJECT'
+	option enabled '1'
 {% set blocked_hosts = openwrt_dhcp.static_leases | selectattr('block_internet', 'defined') | selectattr('block_internet') | list %}
 {% if blocked_hosts | length > 0 %}
 

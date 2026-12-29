@@ -148,3 +148,18 @@
     name: acme
     enabled: true
   tags: [acme]
+
+- name: Deploy /etc/config/banip
+  community.openwrt.template:
+    src: banip.j2
+    dest: /etc/config/banip
+    mode: "0644"
+  notify: Restart banip
+  tags: [banip]
+
+- name: Ensure banip service is enabled and running
+  community.openwrt.service:
+    name: banip
+    enabled: "{{ openwrt_banip.enabled == '1' }}"
+    state: started
+  tags: [banip]
