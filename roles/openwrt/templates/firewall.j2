@@ -38,10 +38,11 @@ config redirect
 	option enabled '1'
 
 config rule
-	option name 'Block-LAN-DoT'
+	option name 'Block-LAN-DoT-DoQ'
 	option src 'lan'
 	option dest 'wan'
-	option proto 'tcp'
+	list proto 'tcp'
+	list proto 'udp'
 	option dest_port '853'
 	option target 'REJECT'
 	option enabled '1'

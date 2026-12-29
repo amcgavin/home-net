@@ -26,5 +26,8 @@ config wifi-iface '{{ iface.name }}'
 {% if iface.isolate is defined %}
 	option isolate '{{ iface.isolate }}'
 {% endif %}
+{% if iface.disassoc_low_ack is defined %}
+	option disassoc_low_ack '{{ iface.disassoc_low_ack }}'
+{% endif %}
 {% endfor %}
 {% endfor %}

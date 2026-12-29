@@ -99,6 +99,13 @@
     mode: "0644"
   tags: [attendedsysupgrade]
 
+- name: Deploy /etc/sysupgrade.conf
+  community.openwrt.template:
+    src: sysupgrade.conf.j2
+    dest: /etc/sysupgrade.conf
+    mode: "0644"
+  tags: [attendedsysupgrade, acme, sysupgrade]
+
 - name: Deploy /etc/config/sqm
   community.openwrt.template:
     src: sqm.j2
@@ -163,3 +170,18 @@
     enabled: "{{ openwrt_banip.enabled == '1' }}"
     state: started
   tags: [banip]
+
+- name: Deploy /etc/config/watchcat
+  community.openwrt.template:
+    src: watchcat.j2
+    dest: /etc/config/watchcat
+    mode: "0644"
+  notify: Restart watchcat
+  tags: [watchcat]
+
+- name: Ensure watchcat service is enabled and running
+  community.openwrt.service:
+    name: watchcat
+    enabled: true
+    state: started
+  tags: [watchcat]

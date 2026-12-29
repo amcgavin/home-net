@@ -1,0 +1,21 @@
+{% for rule in openwrt_watchcat %}
+
+config watchcat
+	option mode '{{ rule.mode }}'
+{% if rule.interface is defined %}
+	option interface '{{ rule.interface }}'
+{% endif %}
+	option period '{{ rule.period }}'
+{% if rule.pingperiod is defined %}
+	option pingperiod '{{ rule.pingperiod }}'
+{% endif %}
+{% if rule.pinghosts is defined %}
+	option pinghosts '{{ rule.pinghosts }}'
+{% endif %}
+{% if rule.pingsize is defined %}
+	option pingsize '{{ rule.pingsize }}'
+{% endif %}
+{% if rule.addressfamily is defined %}
+	option addressfamily '{{ rule.addressfamily }}'
+{% endif %}
+{% endfor %}

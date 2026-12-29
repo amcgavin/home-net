@@ -21,6 +21,8 @@ openwrt_packages:
   - luci-app-https-dns-proxy
   - banip
   - luci-app-banip
+  - watchcat
+  - luci-app-watchcat
 
 # System settings (/etc/config/system)
 openwrt_system:
@@ -173,6 +175,7 @@ openwrt_wireless:
           encryption: psk2
           key: "{{ vault_wifi_key_iot }}"
           isolate: "1"
+          disassoc_low_ack: "0"
     - name: radio1
       path: "platform/soc/18000000.wifi+1"
       band: 5g
@@ -332,3 +335,18 @@ openwrt_banip:
   logterms:
     - "Exit before auth from"
     - "luci: failed login"
+
+# Watchcat WAN self-healing (/etc/config/watchcat)
+openwrt_watchcat:
+  - mode: restart_iface
+    interface: wan
+    period: 5m
+    pingperiod: 30s
+    pinghosts: "1.1.1.1 9.9.9.9"
+    pingsize: standard
+    addressfamily: ipv4
+
+# Extra paths to preserve across attendedsysupgrade (/etc/sysupgrade.conf)
+openwrt_sysupgrade_keep:
+  - /etc/hotplug.d/acme/50-uhttpd
+  - /etc/ssl/acme/
