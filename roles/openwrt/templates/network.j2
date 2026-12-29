@@ -36,6 +36,16 @@ config interface '{{ openwrt_network.cameras.interface }}'
 	option proto 'static'
 	list ipaddr '{{ openwrt_network.cameras.ipaddr }}'
 
+config device
+	option name '{{ openwrt_network.iot.device }}'
+	option type 'bridge'
+	option bridge_empty '1'
+
+config interface '{{ openwrt_network.iot.interface }}'
+	option device '{{ openwrt_network.iot.device }}'
+	option proto 'static'
+	list ipaddr '{{ openwrt_network.iot.ipaddr }}'
+
 config interface 'wan'
 	option device '{{ openwrt_network.wan.device }}'
 	option proto '{{ openwrt_network.wan.proto }}'

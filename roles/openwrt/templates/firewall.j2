@@ -83,6 +83,53 @@ config rule
 	option family 'ipv4'
 	option enabled '1'
 
+config zone
+	option name '{{ openwrt_network.iot.interface }}'
+	list network '{{ openwrt_network.iot.interface }}'
+	option input 'REJECT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+
+config rule
+	option name 'Allow-HomeAssistant-to-IoT'
+	option src 'lan'
+	option dest '{{ openwrt_network.iot.interface }}'
+	option src_ip '{{ openwrt_network.iot.homeassistant_ip }}'
+	option proto 'all'
+	option target 'ACCEPT'
+	option family 'ipv4'
+	option enabled '1'
+
+config rule
+	option name 'Allow-IoT-MQTT-to-HomeAssistant'
+	option src '{{ openwrt_network.iot.interface }}'
+	option dest 'lan'
+	option dest_ip '{{ openwrt_network.iot.homeassistant_ip }}'
+	option proto 'tcp'
+	option dest_port '1883'
+	option target 'ACCEPT'
+	option family 'ipv4'
+	option enabled '1'
+
+config rule
+	option name 'Allow-IoT-DHCP'
+	option src '{{ openwrt_network.iot.interface }}'
+	option proto 'udp'
+	option src_port '68'
+	option dest_port '67'
+	option target 'ACCEPT'
+	option family 'ipv4'
+	option enabled '1'
+
+config rule
+	option name 'Allow-IoT-NTP'
+	option src '{{ openwrt_network.iot.interface }}'
+	option proto 'udp'
+	option dest_port '123'
+	option target 'ACCEPT'
+	option family 'ipv4'
+	option enabled '1'
+
 config rule
 	option name 'Allow-DHCP-Renew'
 	option src 'wan'

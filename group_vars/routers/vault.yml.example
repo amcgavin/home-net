@@ -15,9 +15,10 @@ vault_ddns_route53_access_key: "AKIAXXXXXXXXXXXXXXXX"
 vault_ddns_route53_secret_key: "CHANGE_ME"
 
 # Wi-Fi
-vault_wifi_ssid_2g: "MyNetwork"
 vault_wifi_ssid_5g: "MyNetwork 5G"
+vault_wifi_ssid_iot: "MyNetwork IoT"
 vault_wifi_key: "CHANGE_ME"
+vault_wifi_key_iot: "CHANGE_ME"
 
 # WireGuard
 vault_wg0_private_key: "CHANGE_ME"
