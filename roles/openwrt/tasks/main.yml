@@ -45,6 +45,21 @@
   notify: Reload network
   tags: [network]
 
+- name: Deploy /etc/config/https-dns-proxy
+  community.openwrt.template:
+    src: https-dns-proxy.j2
+    dest: /etc/config/https-dns-proxy
+    mode: "0644"
+  notify: Restart https-dns-proxy
+  tags: [doh, dns, https-dns-proxy]
+
+- name: Ensure https-dns-proxy service is enabled and running
+  community.openwrt.service:
+    name: https-dns-proxy
+    enabled: true
+    state: started
+  tags: [doh, dns, https-dns-proxy]
+
 - name: Deploy /etc/config/dhcp
   community.openwrt.template:
     src: dhcp.j2

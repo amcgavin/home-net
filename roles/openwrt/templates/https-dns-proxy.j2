@@ -1,0 +1,14 @@
+
+config main 'config'
+	option update_dnsmasq_config '{{ openwrt_https_dns_proxy.update_dnsmasq_config | default("-") }}'
+	option force_dns '{{ openwrt_https_dns_proxy.force_dns | default("0") }}'
+{% for inst in openwrt_https_dns_proxy.instances %}
+
+config https-dns-proxy
+	option resolver_url '{{ inst.resolver_url }}'
+	option bootstrap_dns '{{ inst.bootstrap_dns }}'
+	option listen_addr '{{ inst.listen_addr }}'
+	option listen_port '{{ inst.listen_port }}'
+	option user '{{ inst.user | default("nobody") }}'
+	option group '{{ inst.group | default("nogroup") }}'
+{% endfor %}

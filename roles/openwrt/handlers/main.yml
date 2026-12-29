@@ -51,3 +51,8 @@
   community.openwrt.service:
     name: acme
     state: restarted
+
+- name: Restart https-dns-proxy
+  community.openwrt.service:
+    name: https-dns-proxy
+    state: restarted

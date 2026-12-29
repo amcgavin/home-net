@@ -17,6 +17,8 @@ openwrt_packages:
   - acme-acmesh
   - acme-acmesh-dnsapi
   - luci-app-acme
+  - https-dns-proxy
+  - luci-app-https-dns-proxy
 
 # System settings (/etc/config/system)
 openwrt_system:
@@ -280,3 +282,16 @@ openwrt_acme:
       credentials:
         - "AWS_ACCESS_KEY_ID={{ vault_ddns_route53_access_key }}"
         - "AWS_SECRET_ACCESS_KEY={{ vault_ddns_route53_secret_key }}"
+
+# DNS-over-HTTPS (/etc/config/https-dns-proxy)
+# Managed declaratively: update_dnsmasq_config is disabled so Ansible owns /etc/config/dhcp.
+openwrt_https_dns_proxy:
+  update_dnsmasq_config: "-"
+  force_dns: "0"
+  instances:
+    - resolver_url: "https://cloudflare-dns.com/dns-query"
+      bootstrap_dns: "1.1.1.1,1.0.0.1,2606:4700:4700::1111,2606:4700:4700::1001"
+      listen_addr: "127.0.0.1"
+      listen_port: "5053"
+      user: "nobody"
+      group: "nogroup"
