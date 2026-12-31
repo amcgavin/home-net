@@ -67,16 +67,19 @@ config odhcpd 'odhcpd'
 	option loglevel '4'
 	option piodir '/tmp/odhcpd-piodir'
 	option hostsdir '/tmp/hosts'
-{% for host in openwrt_dhcp.static_leases + openwrt_dhcp.cameras %}
 
+config domain
+	option name router.{{ openwrt_dhcp.home_domain }}
+	option ip '192.168.1.1'
+
+{% for host in openwrt_dhcp.static_leases %}
 config host
 	option name '{{ host.name }}'
 	option ip '{{ host.ip }}'
 	list mac '{{ host.mac }}'
-{% endfor %}
-{% for entry in openwrt_dhcp.local_domains | default([]) %}
 
 config domain
-	option name '{{ entry.name }}'
-	option ip '{{ entry.ip }}'
+	option name '{{ host.name }}.{{ openwrt_dhcp.home_domain }}'
+	option ip '{{ host.ip }}'
+
 {% endfor %}

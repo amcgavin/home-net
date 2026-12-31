@@ -33,16 +33,25 @@ vault_ssh_authorized_keys:
 vault_dhcp_default_duid: "000400000000000000000000000000000000"
 vault_ula_prefix: "fd00::/48"
 
-# Device MAC addresses & switch hostname
-vault_switch_hostname: "switch"
-vault_mac_homeassistant: "00:00:00:00:00:01"
-vault_mac_switch: "00:00:00:00:00:02"
-
-# Cameras (static DHCP leases on isolated VLAN 20 / 192.168.20.0/24)
-vault_cameras:
+# Static DHCP leases across all networks/VLANs (name, ip, mac)
+vault_static_leases:
+  # LAN (192.168.1.0/24)
+  - name: homeassistant
+    ip: 192.168.1.25
+    mac: "00:00:00:00:00:01"
+  - name: switch
+    ip: 192.168.1.2
+    mac: "00:00:00:00:00:02"
+  # Cameras (isolated VLAN 20 / 192.168.20.0/24)
   - name: cam-1
     ip: 192.168.20.140
     mac: "00:00:00:00:00:03"
   - name: cam-2
     ip: 192.168.20.141
     mac: "00:00:00:00:00:04"
+  # IoT (192.168.30.0/24)
+  - name: vacuum
+    ip: 192.168.30.10
+    mac: "00:00:00:00:00:05"
+    tags:
+      - lan-http

@@ -46,32 +46,6 @@ config rule
 	option dest_port '853'
 	option target 'REJECT'
 	option enabled '1'
-{% set blocked_hosts = openwrt_dhcp.static_leases | selectattr('block_internet', 'defined') | selectattr('block_internet') | list %}
-{% if blocked_hosts | length > 0 %}
-
-config rule
-	option src 'lan'
-	option dest '*'
-	option name 'Block-Device-Internet'
-	list proto 'all'
-{% for host in blocked_hosts | sort(attribute='mac') %}
-	list src_mac '{{ host.mac | upper }}'
-{% endfor %}
-	option target 'REJECT'
-	option enabled '1'
-
-config rule
-	option src 'lan'
-	option name 'Block-Device-Router-Services'
-	list proto 'tcp'
-	list proto 'udp'
-	option dest_port '22 53 80 443'
-{% for host in blocked_hosts | sort(attribute='mac') %}
-	list src_mac '{{ host.mac | upper }}'
-{% endfor %}
-	option target 'REJECT'
-	option enabled '1'
-{% endif %}
 
 config zone
 	option name '{{ openwrt_network.cameras.interface }}'
@@ -150,6 +124,22 @@ config rule
 	option target 'ACCEPT'
 	option family 'ipv4'
 	option enabled '1'
+{% set iot_http_hosts = openwrt_dhcp.static_leases | selectattr('tags', 'defined') | selectattr('tags', 'contains', 'lan-http') | list %}
+{% if iot_http_hosts | length > 0 %}
+
+config rule
+	option name 'Allow-LAN-HTTP-to-IoT'
+	option src 'lan'
+	option dest '{{ openwrt_network.iot.interface }}'
+{% for host in iot_http_hosts | sort(attribute='ip') %}
+	list dest_ip '{{ host.ip }}'
+{% endfor %}
+	option proto 'tcp'
+	option dest_port '80'
+	option target 'ACCEPT'
+	option family 'ipv4'
+	option enabled '1'
+{% endif %}
 
 config rule
 	option name 'Allow-IoT-MQTT-to-HomeAssistant'

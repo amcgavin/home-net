@@ -139,22 +139,9 @@ openwrt_dhcp:
     start: 100
     limit: 150
     leasetime: 12h
-  # Static DHCP leases (non-camera devices)
-  static_leases:
-    - name: homeassistant
-      ip: 192.168.1.25
-      mac: "{{ vault_mac_homeassistant }}"
-    - name: "{{ vault_switch_hostname }}"
-      ip: 192.168.1.2
-      mac: "{{ vault_mac_switch }}"
-  # Cameras defined in vault.yml (on isolated VLAN 20 / 192.168.20.0/24)
-  cameras: "{{ vault_cameras }}"
-  # Local split-horizon DNS records (A records served by dnsmasq)
-  local_domains:
-    - name: "home.{{ vault_domain }}"
-      ip: "192.168.1.25"
-    - name: "router.home.{{ vault_domain }}"
-      ip: "192.168.1.1"
+  static_leases: "{{ vault_static_leases }}"
+  home_domain: "home.{{ vault_domain }}"
+
 
 # Wireless (/etc/config/wireless)
 openwrt_wireless:
