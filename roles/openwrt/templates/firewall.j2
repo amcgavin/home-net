@@ -206,6 +206,20 @@ config rule
 	option target 'ACCEPT'
 	option family 'ipv4'
 	option enabled '1'
+{% if openwrt_iot_temp_wan is defined and openwrt_iot_temp_wan.dns_port is defined %}
+
+config redirect
+	option name 'Redirect-IoT-Temp-WAN-DNS'
+	option src '{{ openwrt_network.iot.interface }}'
+	option ipset '{{ openwrt_iot_temp_wan.set_name }} src'
+	list proto 'tcp'
+	list proto 'udp'
+	option src_dport '53'
+	option dest_port '{{ openwrt_iot_temp_wan.dns_port }}'
+	option target 'DNAT'
+	option family 'ipv4'
+	option enabled '1'
+{% endif %}
 
 config redirect
 	option name 'Intercept-IoT-DNS'

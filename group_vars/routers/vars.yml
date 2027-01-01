@@ -125,6 +125,7 @@ openwrt_network:
 # DHCP & DNS (/etc/config/dhcp)
 openwrt_dhcp:
   domain: lan
+  isolated_sinkhole_ip: "192.0.2.1"
   rebind_domains:
     - "{{ vault_domain }}"
   lan:
@@ -337,6 +338,7 @@ openwrt_watchcat:
 openwrt_iot_temp_wan:
   set_name: iot_temp_wan
   timeout_seconds: 300
+  dns_port: "5055"
   rpcd_username: homeassistant
   rpcd_password_hash: "{{ vault_rpcd_homeassistant_password_hash }}"
   rpcd_session_timeout: 60

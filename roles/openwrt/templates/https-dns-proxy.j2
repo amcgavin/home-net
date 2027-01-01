@@ -12,3 +12,14 @@ config https-dns-proxy
 	option user '{{ inst.user | default("nobody") }}'
 	option group '{{ inst.group | default("nogroup") }}'
 {% endfor %}
+{% if openwrt_iot_temp_wan is defined and openwrt_iot_temp_wan.dns_port is defined and openwrt_https_dns_proxy.instances | length > 0 %}
+{% set primary = openwrt_https_dns_proxy.instances[0] %}
+
+config https-dns-proxy
+	option resolver_url '{{ primary.resolver_url }}'
+	option bootstrap_dns '{{ primary.bootstrap_dns }}'
+	option listen_addr '{{ openwrt_network.iot.ipaddr.split("/")[0] }}'
+	option listen_port '{{ openwrt_iot_temp_wan.dns_port }}'
+	option user '{{ primary.user | default("nobody") }}'
+	option group '{{ primary.group | default("nogroup") }}'
+{% endif %}
