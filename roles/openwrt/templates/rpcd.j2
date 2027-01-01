@@ -1,0 +1,16 @@
+config rpcd
+	option socket '/var/run/ubus/ubus.sock'
+	option timeout '30'
+
+config login
+	option username 'root'
+	option password '$p$root'
+	list read '*'
+	list write '*'
+
+config login '{{ openwrt_iot_temp_wan.rpcd_username }}'
+	option username '{{ openwrt_iot_temp_wan.rpcd_username }}'
+	option password '{{ openwrt_iot_temp_wan.rpcd_password_hash }}'
+	option timeout '{{ openwrt_iot_temp_wan.rpcd_session_timeout }}'
+	list read 'iot-temp-wan'
+	list write 'iot-temp-wan'

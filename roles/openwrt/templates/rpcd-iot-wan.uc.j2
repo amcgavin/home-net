@@ -1,0 +1,141 @@
+'use strict';
+
+import { popen } from 'fs';
+
+{% set iot_prefix = openwrt_network.iot.ipaddr.split('.')[:3] | join('.') ~ '.' %}
+{% set temp_wan_hosts = openwrt_dhcp.static_leases
+   | selectattr('tags', 'defined')
+   | selectattr('tags', 'contains', 'temp-wan')
+   | selectattr('ip', 'match', '^' ~ (iot_prefix | replace('.', '\\.')))
+   | sort(attribute='name')
+   | list %}
+const SET_NAME = '{{ openwrt_iot_temp_wan.set_name }}';
+const TIMEOUT_SEC = {{ openwrt_iot_temp_wan.timeout_seconds | int }};
+const ALLOWED_HOSTS = {
+{% for host in temp_wan_hosts %}
+	'{{ host.name }}': '{{ host.ip }}',
+{% endfor %}
+};
+
+function get_active_elements() {
+	let active = {};
+	let p = popen('nft -j list set inet fw4 ' + SET_NAME, 'r');
+	if (!p)
+		return active;
+
+	let raw = p.read('all');
+	p.close();
+
+	let data;
+	try {
+		data = json(raw);
+	} catch (e) {
+		return active;
+	}
+
+	if (!data || !data.nftables)
+		return active;
+
+	for (let entry in data.nftables) {
+		if (!entry.set || !entry.set.elem)
+			continue;
+
+		for (let item in entry.set.elem) {
+			if (type(item) == 'string') {
+				active[item] = { expires: 0 };
+			} else if (type(item) == 'object' && item.elem && item.elem.val) {
+				active[item.elem.val] = {
+					expires: item.elem.expires ?? 0
+				};
+			}
+		}
+	}
+
+	return active;
+}
+
+return {
+	'iot.wan': {
+		grant: {
+			args: {
+				host: ''
+			},
+			call: function(req) {
+				let host = req.args.host;
+				let ip = ALLOWED_HOSTS[host];
+				if (!ip)
+					return { granted: false, error: 'host not allowed' };
+
+				// Delete first if already present so the 5-minute timer resets cleanly
+				system(['nft', 'delete', 'element', 'inet', 'fw4', SET_NAME, '{ ' + ip + ' }']);
+				let rc = system(['nft', 'add', 'element', 'inet', 'fw4', SET_NAME, '{ ' + ip + ' timeout ' + TIMEOUT_SEC + 's }']);
+
+				if (rc != 0)
+					return { granted: false, host: host, ip: ip, error: 'nft add failed' };
+
+				return {
+					granted: true,
+					host: host,
+					ip: ip,
+					timeout: TIMEOUT_SEC
+				};
+			}
+		},
+
+		revoke: {
+			args: {
+				host: ''
+			},
+			call: function(req) {
+				let host = req.args.host;
+				let ip = ALLOWED_HOSTS[host];
+				if (!ip)
+					return { revoked: false, error: 'host not allowed' };
+
+				system(['nft', 'delete', 'element', 'inet', 'fw4', SET_NAME, '{ ' + ip + ' }']);
+
+				return {
+					revoked: true,
+					host: host,
+					ip: ip
+				};
+			}
+		},
+
+		status: {
+			args: {
+				host: ''
+			},
+			call: function(req) {
+				let active = get_active_elements();
+				let host = req.args.host;
+
+				if (host) {
+					let ip = ALLOWED_HOSTS[host];
+					if (!ip)
+						return { error: 'host not allowed' };
+
+					let info = active[ip];
+					return {
+						host: host,
+						ip: ip,
+						active: info != null,
+						expires: info ? info.expires : 0
+					};
+				}
+
+				let hosts = {};
+				for (let name, ip in ALLOWED_HOSTS) {
+					let info = active[ip];
+					hosts[name] = {
+						ip: ip,
+						active: info != null,
+						expires: info ? info.expires : 0
+					};
+				}
+
+				return { hosts: hosts };
+			}
+		}
+	}
+};

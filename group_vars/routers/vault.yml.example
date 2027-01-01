@@ -29,6 +29,9 @@ vault_wg0_peer_pixel9a_public_key: "CHANGE_ME"
 vault_ssh_authorized_keys:
   - "ssh-ed25519 AAAA... user@host"
 
+# Locked-down rpcd ubus login for Home Assistant (generate with: openssl passwd -6 or on router: uhttpd -m 'PASSWORD')
+vault_rpcd_homeassistant_password_hash: "$6$CHANGE_ME"
+
 # Unique router network identifiers
 vault_dhcp_default_duid: "000400000000000000000000000000000000"
 vault_ula_prefix: "fd00::/48"
@@ -55,3 +58,4 @@ vault_static_leases:
     mac: "00:00:00:00:00:05"
     tags:
       - lan-http
+      - temp-wan

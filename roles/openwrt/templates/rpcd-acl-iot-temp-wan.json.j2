@@ -1,0 +1,20 @@
+{
+	"iot-temp-wan": {
+		"description": "Grant, revoke, and check temporary WAN access for allowed IoT (VLAN 30) hosts",
+		"read": {
+			"ubus": {
+				"iot.wan": [
+					"status"
+				]
+			}
+		},
+		"write": {
+			"ubus": {
+				"iot.wan": [
+					"grant",
+					"revoke"
+				]
+			}
+		}
+	}
+}

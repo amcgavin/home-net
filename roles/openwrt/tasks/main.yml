@@ -185,3 +185,27 @@
     enabled: true
     state: started
   tags: [watchcat]
+
+- name: Deploy /etc/config/rpcd
+  community.openwrt.template:
+    src: rpcd.j2
+    dest: /etc/config/rpcd
+    mode: "0600"
+  notify: Restart rpcd
+  tags: [rpcd, iot-temp-wan]
+
+- name: Deploy rpcd ACL for temporary IoT WAN access
+  community.openwrt.template:
+    src: rpcd-acl-iot-temp-wan.json.j2
+    dest: /usr/share/rpcd/acl.d/iot-temp-wan.json
+    mode: "0644"
+  notify: Restart rpcd
+  tags: [rpcd, iot-temp-wan]
+
+- name: Deploy rpcd ucode plugin for temporary IoT WAN access
+  community.openwrt.template:
+    src: rpcd-iot-wan.uc.j2
+    dest: /usr/share/rpcd/ucode/iot_wan.uc
+    mode: "0644"
+  notify: Restart rpcd
+  tags: [rpcd, iot-temp-wan]

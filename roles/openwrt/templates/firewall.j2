@@ -152,6 +152,22 @@ config rule
 	option family 'ipv4'
 	option enabled '1'
 
+config ipset
+	option name '{{ openwrt_iot_temp_wan.set_name }}'
+	option match 'src_ip'
+	option family 'ipv4'
+	option timeout '{{ openwrt_iot_temp_wan.timeout_seconds }}'
+
+config rule
+	option name 'Allow-IoT-Temp-WAN'
+	option src '{{ openwrt_network.iot.interface }}'
+	option dest 'wan'
+	option ipset '{{ openwrt_iot_temp_wan.set_name }} src'
+	option proto 'all'
+	option target 'ACCEPT'
+	option family 'ipv4'
+	option enabled '1'
+
 config rule
 	option name 'Allow-IoT-DHCP'
 	option src '{{ openwrt_network.iot.interface }}'

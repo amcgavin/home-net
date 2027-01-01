@@ -333,7 +333,17 @@ openwrt_watchcat:
     pingsize: standard
     addressfamily: ipv4
 
+# Temporary IoT WAN access via ubus (VLAN 30 / iot only)
+openwrt_iot_temp_wan:
+  set_name: iot_temp_wan
+  timeout_seconds: 300
+  rpcd_username: homeassistant
+  rpcd_password_hash: "{{ vault_rpcd_homeassistant_password_hash }}"
+  rpcd_session_timeout: 60
+
 # Extra paths to preserve across attendedsysupgrade (/etc/sysupgrade.conf)
 openwrt_sysupgrade_keep:
   - /etc/hotplug.d/acme/50-uhttpd
   - /etc/ssl/acme/
+  - /usr/share/rpcd/ucode/iot_wan.uc
+  - /usr/share/rpcd/acl.d/iot-temp-wan.json
