@@ -1,5 +1,7 @@
 {% for radio in openwrt_wireless.radios %}
+{% if not loop.first %}
 
+{% endif %}
 config wifi-device '{{ radio.name }}'
 	option type 'mac80211'
 	option path '{{ radio.path }}'

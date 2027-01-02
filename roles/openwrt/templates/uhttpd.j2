@@ -1,4 +1,3 @@
-
 config uhttpd 'main'
 {% for addr in openwrt_uhttpd.listen_http %}
 	list listen_http '{{ addr }}'
@@ -11,8 +10,8 @@ config uhttpd 'main'
 	option rfc1918_filter '1'
 	option max_requests '3'
 	option max_connections '100'
-	option cert '{{ openwrt_uhttpd.cert | default("/etc/uhttpd.crt") }}'
-	option key '{{ openwrt_uhttpd.key | default("/etc/uhttpd.key") }}'
+	option cert '{{ openwrt_uhttpd.cert }}'
+	option key '{{ openwrt_uhttpd.key }}'
 	option cgi_prefix '/cgi-bin'
 	option lua_prefix '/cgi-bin/luci=/usr/lib/lua/luci/sgi/uhttpd.lua'
 	option script_timeout '60'

@@ -1,25 +1,24 @@
-
 config banip 'global'
 	option ban_enabled '{{ openwrt_banip.enabled }}'
-	option ban_debug '{{ openwrt_banip.debug | default("0") }}'
-	option ban_autodetect '{{ openwrt_banip.autodetect | default("1") }}'
-	option ban_deduplicate '{{ openwrt_banip.deduplicate | default("1") }}'
-	option ban_autoallowlist '{{ openwrt_banip.autoallowlist | default("1") }}'
-	option ban_autoallowuplink '{{ openwrt_banip.autoallowuplink | default("subnet") }}'
-	option ban_autoblocklist '{{ openwrt_banip.autoblocklist | default("1") }}'
-	option ban_allowlistonly '{{ openwrt_banip.allowlistonly | default("0") }}'
-	option ban_fetchcmd '{{ openwrt_banip.fetchcmd | default("curl") }}'
-	option ban_protov4 '{{ openwrt_banip.protov4 | default("1") }}'
-	option ban_protov6 '{{ openwrt_banip.protov6 | default("1") }}'
-	option ban_nftpriority '{{ openwrt_banip.nftpriority | default("-100") }}'
-	option ban_nftpolicy '{{ openwrt_banip.nftpolicy | default("memory") }}'
-	option ban_blockpolicy '{{ openwrt_banip.blockpolicy | default("drop") }}'
-{% for trig in openwrt_banip.triggers | default(["wan"]) %}
+	option ban_debug '{{ openwrt_banip.debug }}'
+	option ban_autodetect '{{ openwrt_banip.autodetect }}'
+	option ban_deduplicate '{{ openwrt_banip.deduplicate }}'
+	option ban_autoallowlist '{{ openwrt_banip.autoallowlist }}'
+	option ban_autoallowuplink '{{ openwrt_banip.autoallowuplink }}'
+	option ban_autoblocklist '{{ openwrt_banip.autoblocklist }}'
+	option ban_allowlistonly '{{ openwrt_banip.allowlistonly }}'
+	option ban_fetchcmd '{{ openwrt_banip.fetchcmd }}'
+	option ban_protov4 '{{ openwrt_banip.protov4 }}'
+	option ban_protov6 '{{ openwrt_banip.protov6 }}'
+	option ban_nftpriority '{{ openwrt_banip.nftpriority }}'
+	option ban_nftpolicy '{{ openwrt_banip.nftpolicy }}'
+	option ban_blockpolicy '{{ openwrt_banip.blockpolicy }}'
+{% for trig in openwrt_banip.triggers %}
 	list ban_trigger '{{ trig }}'
 {% endfor %}
-{% for feed in openwrt_banip.feeds | default([]) %}
+{% for feed in openwrt_banip.feeds %}
 	list ban_feed '{{ feed }}'
 {% endfor %}
-{% for term in openwrt_banip.logterms | default([]) %}
+{% for term in openwrt_banip.logterms %}
 	list ban_logterm '{{ term }}'
 {% endfor %}

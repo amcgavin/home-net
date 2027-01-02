@@ -2,11 +2,10 @@
 
 import { popen } from 'fs';
 
-{% set iot_prefix = openwrt_network.iot.ipaddr.split('.')[:3] | join('.') ~ '.' %}
 {% set temp_wan_hosts = openwrt_dhcp.static_leases
    | selectattr('tags', 'defined')
    | selectattr('tags', 'contains', 'temp-wan')
-   | selectattr('ip', 'match', '^' ~ (iot_prefix | replace('.', '\\.')))
+   | selectattr('ip', 'match', '^192\\.168\\.30\\.')
    | sort(attribute='name')
    | list %}
 const SET_NAME = '{{ openwrt_iot_temp_wan.set_name }}';
@@ -62,11 +61,11 @@ return {
 			},
 			call: function(req) {
 				let host = req.args.host;
-				let ip = ALLOWED_HOSTS[host];
-				if (!ip)
+				if (!exists(ALLOWED_HOSTS, host))
 					return { granted: false, error: 'host not allowed' };
+				let ip = ALLOWED_HOSTS[host];
 
-				// Delete first if already present so the 5-minute timer resets cleanly
+				// Delete first if already present so the timeout resets cleanly
 				system(['nft', 'delete', 'element', 'inet', 'fw4', SET_NAME, '{ ' + ip + ' }']);
 				let rc = system(['nft', 'add', 'element', 'inet', 'fw4', SET_NAME, '{ ' + ip + ' timeout ' + TIMEOUT_SEC + 's }']);
 
@@ -88,10 +87,11 @@ return {
 			},
 			call: function(req) {
 				let host = req.args.host;
-				let ip = ALLOWED_HOSTS[host];
-				if (!ip)
+				if (!exists(ALLOWED_HOSTS, host))
 					return { revoked: false, error: 'host not allowed' };
+				let ip = ALLOWED_HOSTS[host];
 
+				// Ignore exit code so revoking an already-expired host stays idempotent
 				system(['nft', 'delete', 'element', 'inet', 'fw4', SET_NAME, '{ ' + ip + ' }']);
 
 				return {
@@ -111,9 +111,9 @@ return {
 				let host = req.args.host;
 
 				if (host) {
-					let ip = ALLOWED_HOSTS[host];
-					if (!ip)
+					if (!exists(ALLOWED_HOSTS, host))
 						return { error: 'host not allowed' };
+					let ip = ALLOWED_HOSTS[host];
 
 					let info = active[ip];
 					return {

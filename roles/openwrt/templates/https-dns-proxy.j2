@@ -1,7 +1,6 @@
-
 config main 'config'
-	option update_dnsmasq_config '{{ openwrt_https_dns_proxy.update_dnsmasq_config | default("-") }}'
-	option force_dns '{{ openwrt_https_dns_proxy.force_dns | default("0") }}'
+	option update_dnsmasq_config '{{ openwrt_https_dns_proxy.update_dnsmasq_config }}'
+	option force_dns '{{ openwrt_https_dns_proxy.force_dns }}'
 {% for inst in openwrt_https_dns_proxy.instances %}
 
 config https-dns-proxy
@@ -9,8 +8,8 @@ config https-dns-proxy
 	option bootstrap_dns '{{ inst.bootstrap_dns }}'
 	option listen_addr '{{ inst.listen_addr }}'
 	option listen_port '{{ inst.listen_port }}'
-	option user '{{ inst.user | default("nobody") }}'
-	option group '{{ inst.group | default("nogroup") }}'
+	option user '{{ inst.user }}'
+	option group '{{ inst.group }}'
 {% endfor %}
 {% if openwrt_iot_temp_wan is defined and openwrt_iot_temp_wan.dns_port is defined and openwrt_https_dns_proxy.instances | length > 0 %}
 {% set primary = openwrt_https_dns_proxy.instances[0] %}
@@ -18,8 +17,8 @@ config https-dns-proxy
 config https-dns-proxy
 	option resolver_url '{{ primary.resolver_url }}'
 	option bootstrap_dns '{{ primary.bootstrap_dns }}'
-	option listen_addr '{{ openwrt_network.iot.ipaddr.split("/")[0] }}'
+	option listen_addr '192.168.30.1'
 	option listen_port '{{ openwrt_iot_temp_wan.dns_port }}'
-	option user '{{ primary.user | default("nobody") }}'
-	option group '{{ primary.group | default("nogroup") }}'
+	option user '{{ primary.user }}'
+	option group '{{ primary.group }}'
 {% endif %}

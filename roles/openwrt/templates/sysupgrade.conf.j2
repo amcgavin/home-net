@@ -1,5 +1,5 @@
 ## Managed by Ansible (home-net)
 ## Files and directories listed here are preserved across sysupgrade.
-{% for path in openwrt_sysupgrade_keep | default([]) %}
+{% for path in openwrt_sysupgrade_keep %}
 {{ path }}
 {% endfor %}

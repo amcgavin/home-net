@@ -1,5 +1,7 @@
 {% for rule in openwrt_watchcat %}
+{% if not loop.first %}
 
+{% endif %}
 config watchcat
 	option mode '{{ rule.mode }}'
 {% if rule.interface is defined %}
