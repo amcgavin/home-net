@@ -126,6 +126,7 @@ openwrt_network:
 openwrt_dhcp:
   domain: lan
   isolated_sinkhole_ip: "192.0.2.1"
+  isolated_dns_port: "5354"
   rebind_domains:
     - "{{ vault_domain }}"
   lan:
@@ -327,7 +328,7 @@ openwrt_banip:
 # Watchcat WAN self-healing (/etc/config/watchcat)
 openwrt_watchcat:
   - mode: restart_iface
-    interface: wan
+    interface: "@wan"
     period: 5m
     pingperiod: 30s
     pinghosts: "1.1.1.1 9.9.9.9"

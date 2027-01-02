@@ -22,6 +22,8 @@ config dnsmasq 'main'
 	option localservice '1'
 	option ednspacket_max '1232'
 	list interface 'lan'
+	list interface '{{ openwrt_network.cameras.interface }}'
+	list interface '{{ openwrt_network.iot.interface }}'
 	list interface '{{ openwrt_network.wireguard.interface }}'
 	list interface 'loopback'
 {% for d in openwrt_dhcp.rebind_domains %}
@@ -29,15 +31,10 @@ config dnsmasq 'main'
 {% endfor %}
 
 config dnsmasq 'isolated'
+	option port '{{ openwrt_dhcp.isolated_dns_port }}'
 	option domainneeded '1'
 	option localise_queries '1'
-	option local '/{{ openwrt_dhcp.domain }}/'
-	option domain '{{ openwrt_dhcp.domain }}'
-	option expandhosts '1'
 	option cachesize '250'
-	option authoritative '1'
-	option readethers '1'
-	option leasefile '/tmp/dhcp.leases.isolated'
 	option noresolv '1'
 	option localservice '1'
 	list interface '{{ openwrt_network.cameras.interface }}'
@@ -59,7 +56,7 @@ config dhcp 'lan'
 	list ra_flags 'other-config'
 
 config dhcp '{{ openwrt_network.cameras.interface }}'
-	option instance 'isolated'
+	option instance 'main'
 	option interface '{{ openwrt_network.cameras.interface }}'
 	option start '{{ openwrt_dhcp.cameras_dhcp.start }}'
 	option limit '{{ openwrt_dhcp.cameras_dhcp.limit }}'
@@ -70,7 +67,7 @@ config dhcp '{{ openwrt_network.cameras.interface }}'
 	list dhcp_option '42,{{ openwrt_network.cameras.ipaddr.split("/")[0] }}'
 
 config dhcp '{{ openwrt_network.iot.interface }}'
-	option instance 'isolated'
+	option instance 'main'
 	option interface '{{ openwrt_network.iot.interface }}'
 	option start '{{ openwrt_dhcp.iot_dhcp.start }}'
 	option limit '{{ openwrt_dhcp.iot_dhcp.limit }}'
@@ -98,8 +95,10 @@ config domain
 
 {% for host in openwrt_dhcp.static_leases %}
 config host
+	option instance 'main'
 	option name '{{ host.name }}'
 	option ip '{{ host.ip }}'
+	option dns '1'
 	list mac '{{ host.mac }}'
 
 config domain
